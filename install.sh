@@ -20,10 +20,12 @@ FILES=(
   picom.conf
   gtk-3.0/settings.ini
   gtk-4.0/settings.ini
+  gsimplecal/config
 )
 
 DEPS=(i3 polybar rofi picom feh brightnessctl ddcutil gpaste-client
-      gnome-screenshot dex xss-lock i3lock xrandr arandr)
+      gnome-screenshot dex xss-lock i3lock xrandr arandr
+      udiskie gsimplecal)
 
 ASSUME_YES=false
 [ "${1:-}" = "-y" ] && ASSUME_YES=true

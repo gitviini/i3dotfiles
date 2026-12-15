@@ -243,3 +243,9 @@ mode "$sistema" {
     bindsym Return mode "default"
 }
 bindsym $mod+Shift+e mode "$sistema"
+
+# Equivalentes de applets do Cinnamon
+# Dispositivos removíveis: ícone na bandeja quando houver dispositivo; monta sozinho
+exec --no-startup-id udiskie --smart-tray
+# Lista de janelas abertas
+bindsym $mod+Tab exec --no-startup-id "rofi -show window"

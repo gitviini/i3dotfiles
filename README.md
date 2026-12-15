@@ -16,6 +16,8 @@ O que está incluído:
 | brightnessctl | brilho da tela do notebook |
 | ddcutil | brilho do monitor externo via DDC/CI |
 | arandr | posição, resolução e layouts dos monitores (manual) |
+| udiskie | montagem automática de pendrives, com ícone na bandeja |
+| gsimplecal | calendário ao clicar na data |
 | GPaste | histórico da área de transferência |
 | gnome-screenshot | capturas de tela |
 | GTK settings | tema escuro do Mint nos apps quando rodando no i3 |
@@ -30,7 +32,7 @@ polybar 3.7.1, picom v10, ddcutil 1.4.1, brightnessctl 0.5.1, arandr 0.1.11.
 ```bash
 # 1. Pacotes
 sudo apt update
-sudo apt install i3 rofi picom polybar feh brightnessctl ddcutil arandr gpaste-2 gnome-screenshot x11-xserver-utils
+sudo apt install i3 rofi picom polybar feh brightnessctl ddcutil arandr udiskie gsimplecal gpaste-2 gnome-screenshot x11-xserver-utils
 
 # 2. Permissões para controlar o brilho (tela do notebook e monitor externo)
 sudo usermod -aG video,i2c $USER
@@ -62,7 +64,8 @@ config/
 ├── polybar/hdmi-brightness.sh -> ~/.config/polybar/hdmi-brightness.sh
 ├── picom.conf                 -> ~/.config/picom.conf
 ├── gtk-3.0/settings.ini       -> ~/.config/gtk-3.0/settings.ini
-└── gtk-4.0/settings.ini       -> ~/.config/gtk-4.0/settings.ini
+├── gtk-4.0/settings.ini       -> ~/.config/gtk-4.0/settings.ini
+└── gsimplecal/config          -> ~/.config/gsimplecal/config
 install.sh                     instala as configs com backup
 ```
 
@@ -95,6 +98,7 @@ install.sh                     instala as configs com backup
 | Atalho | Ação |
 |---|---|
 | Super + Escape | bloquear a tela |
+| Super + Tab | lista de janelas abertas (rofi) |
 | Super + Shift + E | menu de sistema: (B) bloquear, (S) suspender, (E) sair do i3, (R) reiniciar, (D) desligar; Esc cancela |
 | Print | captura da tela inteira (salva em `~/Imagens`) |
 | Shift + Print | captura de uma área |
@@ -103,6 +107,8 @@ install.sh                     instala as configs com backup
 | Fn + brilho | brilho da tela do notebook |
 | Shift + Fn + brilho | brilho do monitor externo (DDC/CI) |
 | rolagem sobre `BRI` na barra | brilho do monitor daquela barra |
+| `VOL` na barra | rolagem: volume; clique: silenciar; botão direito: configurações de som |
+| clique na data da barra | calendário |
 | Super + Shift + V | histórico da área de transferência (GPaste) |
 | Super + G | ligar/desligar espaços entre janelas (todos os workspaces) |
 | Super + Shift + G | ligar/desligar espaços (só no workspace atual) |
@@ -210,8 +216,8 @@ Arquivos: `config/polybar/config.ini` e `config/polybar/launch.sh`.
 - O `--reload` faz o polybar se recarregar sozinho quando o `config.ini` é
   salvo.
 
-Módulos: workspaces do i3, brilho, bateria, disco livre, memória, CPU, data e
-bandeja. Clique na data para alternar para o formato longo.
+Módulos: workspaces do i3, volume, brilho, bateria, disco livre, memória, CPU,
+data e bandeja. Clique na data para abrir o calendário (seção 14).
 
 Depois de trocar o i3bar pelo polybar, **reinicie o i3 no lugar**
 (Super + Shift + R): só recarregar não fecha o i3bar já aberto.
@@ -481,6 +487,70 @@ conectar ou desconectar monitores. Esta configuração prefere escolher o layout
 perfil do autorandr logo depois de desconectar um monitor, ele pode recusar
 com "is not off … but is disconnected": desligue a saída antes
 (`xrandr --output <SAIDA> --off`).
+
+### 14. Equivalentes dos applets do Cinnamon
+
+Os applets do painel do Cinnamon só rodam dentro do Cinnamon. No i3 cada um
+tem um substituto:
+
+| Applet do Cinnamon | No i3 |
+|---|---|
+| Menu, Favoritos | rofi (Super + D) |
+| Lista de janelas | rofi em modo janela (Super + Tab) |
+| Bandeja / xapp-status | bandeja do polybar (`[module/tray]`) |
+| Notificações | dunst (vem com o pacote i3) |
+| Rede | `nm-applet` |
+| Teclado | ibus (indicador na bandeja) |
+| Impressoras | applet do system-config-printer (aberto pelo `dex`) |
+| Som | módulo `pulseaudio` do polybar |
+| Energia | módulo `battery` do polybar |
+| Calendário | clique na data do polybar abre o `gsimplecal` |
+| Dispositivos removíveis | `udiskie` |
+| Seletor de workspaces | módulo `i3` do polybar |
+| Monitor do sistema | módulos `cpu` e `memory` do polybar |
+| GPaste | Super + Shift + V |
+
+```bash
+sudo apt install udiskie gsimplecal
+```
+
+**Som** (`[module/pulseaudio]`): mostra `VOL 50%`. Rolagem muda o volume,
+clique silencia e o botão direito abre `cinnamon-settings sound`. Funciona com
+PipeWire (via `pipewire-pulse`, padrão no Mint 22) e controla a saída padrão
+atual, inclusive fones Bluetooth.
+
+**Calendário:** o rótulo da data usa uma ação de clique do polybar:
+
+```ini
+label = %{A1:gsimplecal &:}%date%%{A}
+```
+
+Clicar de novo fecha o calendário. A posição e o fechamento ao clicar fora
+ficam em `~/.config/gsimplecal/config`:
+
+```
+mainwindow_position = mouse
+close_on_unfocus = 1
+```
+
+**Dispositivos removíveis:** o `udiskie` monta pendrives e HDs externos ao
+conectar e, com `--smart-tray`, mostra um ícone na bandeja só quando há
+dispositivo conectado (menu para abrir e ejetar).
+
+```
+exec --no-startup-id udiskie --smart-tray
+```
+
+**Lista de janelas:**
+
+```
+bindsym $mod+Tab exec --no-startup-id "rofi -show window"
+```
+
+Applets de terceiros: verifique o que cada um fazia antes de trocar de sessão.
+Um applet que dispara uma tarefa (por exemplo, iniciar um serviço `systemd
+--user` no login) deixa de fazer isso no i3; nesse caso, adicione um `exec` ao
+config do i3 que faça o mesmo.
 
 ---
 
