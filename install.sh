@@ -23,7 +23,7 @@ FILES=(
 )
 
 DEPS=(i3 polybar rofi picom feh brightnessctl ddcutil gpaste-client
-      gnome-screenshot dex xss-lock i3lock xrandr)
+      gnome-screenshot dex xss-lock i3lock xrandr arandr)
 
 ASSUME_YES=false
 [ "${1:-}" = "-y" ] && ASSUME_YES=true

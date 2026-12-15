@@ -15,12 +15,13 @@ O que está incluído:
 | feh | papel de parede |
 | brightnessctl | brilho da tela do notebook |
 | ddcutil | brilho do monitor externo via DDC/CI |
+| arandr | posição, resolução e layouts dos monitores (manual) |
 | GPaste | histórico da área de transferência |
 | gnome-screenshot | capturas de tela |
 | GTK settings | tema escuro do Mint nos apps quando rodando no i3 |
 
 Testado com: Linux Mint 22 (base Ubuntu 24.04), X11, LightDM, i3 4.23,
-polybar 3.7.1, picom v10, ddcutil 1.4.1, brightnessctl 0.5.1.
+polybar 3.7.1, picom v10, ddcutil 1.4.1, brightnessctl 0.5.1, arandr 0.1.11.
 
 ---
 
@@ -29,7 +30,7 @@ polybar 3.7.1, picom v10, ddcutil 1.4.1, brightnessctl 0.5.1.
 ```bash
 # 1. Pacotes
 sudo apt update
-sudo apt install i3 rofi picom polybar feh brightnessctl ddcutil gpaste-2 gnome-screenshot x11-xserver-utils
+sudo apt install i3 rofi picom polybar feh brightnessctl ddcutil arandr gpaste-2 gnome-screenshot x11-xserver-utils
 
 # 2. Permissões para controlar o brilho (tela do notebook e monitor externo)
 sudo usermod -aG video,i2c $USER
@@ -435,6 +436,52 @@ Ajustes:
   i3-msg 'exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock --nofork -c 1e1e1e'
   ```
 
+### 13. Monitores: arandr
+
+O layout salvo nas configurações de tela do Cinnamon
+(`~/.config/cinnamon-monitors.xml`) só é aplicado pelo Cinnamon. No i3, sem
+nada configurado, os monitores ficam lado a lado na ordem padrão do X.
+
+Aqui os layouts são escolhidos **manualmente** com o `arandr`, uma interface
+gráfica para o `xrandr`:
+
+```bash
+sudo apt install arandr
+arandr   # ou pelo rofi (Super + D)
+```
+
+- **Arrumar:** arraste os retângulos dos monitores para a posição desejada (ex.:
+  externo em cima e notebook embaixo). Clique com o botão direito num monitor
+  para mudar resolução, rotação, ligar/desligar ou torná-lo primário.
+  **Aplicar** (ícone ✓) aplica na hora.
+- **Salvar um layout:** *Layout → Salvar como*. O arandr grava um script em
+  `~/.screenlayout/` (ex.: `empilhado.sh`, `notebook.sh`) com o comando
+  `xrandr` correspondente.
+- **Alternar:** *Layout → Abrir*, escolha o layout salvo e clique em
+  **Aplicar**. O script também pode ser executado direto no terminal.
+
+O layout **não é aplicado sozinho no login**. Se quiser um layout padrão ao
+entrar, adicione ao config do i3 (antes do polybar):
+
+```
+exec --no-startup-id ~/.screenlayout/padrao.sh
+```
+
+Polybar depois de mudar o layout:
+
+- Mover ou redimensionar monitores: a barra se reposiciona sozinha
+  (`screenchange-reload = true`).
+- Ligar ou desligar um monitor: reinicie o i3 (Super + Shift + R) para o
+  `launch.sh` abrir ou fechar a barra daquele monitor.
+- A barra com a bandeja fica no monitor **primário**; defina-o no arandr.
+
+Por que não o `autorandr`: ele salva perfis e troca o layout sozinho ao
+conectar ou desconectar monitores. Esta configuração prefere escolher o layout
+à mão; se instalar o autorandr, não use os dois ao mesmo tempo. Ao salvar um
+perfil do autorandr logo depois de desconectar um monitor, ele pode recusar
+com "is not off … but is disconnected": desligue a saída antes
+(`xrandr --output <SAIDA> --off`).
+
 ---
 
 ## Ajustes por máquina
@@ -446,7 +493,7 @@ Ajustes:
 | Barramento do monitor externo | automático; ou `DDC_BUS` | `ddcutil detect` |
 | Layout do teclado | atalhos com `ccedilla` no config do i3 | ABNT2; em outro layout use a tecla equivalente (ex.: `semicolon`) |
 | Tema GTK | `config/gtk-*/settings.ini` | `gsettings get org.cinnamon.desktop.interface gtk-theme` |
-| Monitor primário | `launch.sh` usa o primário do `xrandr` | `xrandr --query` |
+| Monitor primário e posições | `launch.sh` usa o primário do `xrandr`; posições pelo arandr | `xrandr --query` |
 
 Notebook sem bateria: remova `battery` de `modules-right`. Sem monitor externo:
 a barra `secondary` simplesmente não é aberta.
