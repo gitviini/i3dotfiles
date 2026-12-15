@@ -27,7 +27,7 @@ exec --no-startup-id dex --autostart --environment i3
 
 # xss-lock grabs a logind suspend inhibit lock and will use i3lock to lock the
 # screen before suspend. Use loginctl lock-session to lock your screen.
-exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock --nofork
+exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock --nofork -c 1e1e1e
 
 # NetworkManager is the most popular way to manage wireless networks on Linux,
 # and nm-applet is a desktop environment-independent system tray GUI for it.
@@ -153,7 +153,7 @@ bindsym $mod+Shift+c reload
 # restart i3 inplace (preserves your layout/session, can be used to upgrade i3)
 bindsym $mod+Shift+r restart
 # exit i3 (logs you out of your X session)
-bindsym $mod+Shift+e exec "i3-nagbar -t warning -m 'You pressed the exit shortcut. Do you really want to exit i3? This will end your X session.' -B 'Yes, exit i3' 'i3-msg exit'"
+# exit i3: veja o menu de sistema (Super+Shift+E) no fim do arquivo
 
 # resize window (you can also use the mouse for that)
 mode "resize" {
@@ -228,3 +228,18 @@ exec --no-startup-id ~/.fehbg
 # Ligar/desligar os espaços entre janelas
 bindsym $mod+g gaps inner all toggle 8
 bindsym $mod+Shift+g gaps inner current toggle 8
+
+# Bloqueio de tela e menu de sistema
+bindsym $mod+Escape exec --no-startup-id loginctl lock-session
+
+set $sistema (b) bloquear  (s) suspender  (e) sair  (r) reiniciar  (d) desligar
+mode "$sistema" {
+    bindsym b exec --no-startup-id loginctl lock-session, mode "default"
+    bindsym s exec --no-startup-id systemctl suspend, mode "default"
+    bindsym e exec --no-startup-id i3-msg exit, mode "default"
+    bindsym r exec --no-startup-id systemctl reboot, mode "default"
+    bindsym d exec --no-startup-id systemctl poweroff, mode "default"
+    bindsym Escape mode "default"
+    bindsym Return mode "default"
+}
+bindsym $mod+Shift+e mode "$sistema"

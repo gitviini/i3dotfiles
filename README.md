@@ -89,12 +89,12 @@ install.sh                     instala as configs com backup
 | Super + R | modo de redimensionar (Esc sai) |
 | Super + Shift + C | recarregar config |
 | Super + Shift + R | reiniciar o i3 no lugar (mantém as janelas) |
-| Super + Shift + E | sair do i3 |
-
 ### Extras deste repositório
 
 | Atalho | Ação |
 |---|---|
+| Super + Escape | bloquear a tela |
+| Super + Shift + E | menu de sistema: (B) bloquear, (S) suspender, (E) sair do i3, (R) reiniciar, (D) desligar; Esc cancela |
 | Print | captura da tela inteira (salva em `~/Imagens`) |
 | Shift + Print | captura de uma área |
 | Super + Print | captura da janela ativa |
@@ -370,6 +370,70 @@ bindsym $mod+Shift+v exec --no-startup-id gpaste-client ui
 
 O `gnome-screenshot` já vem no Mint. Atalhos na tabela acima. As capturas vão
 para `~/Imagens` (ou `~/Pictures`).
+
+### 12. Bloqueio de tela e suspensão
+
+No i3 não existe o gerenciador de energia do Cinnamon. O comportamento vem de
+três peças:
+
+| Peça | Papel |
+|---|---|
+| `xss-lock` | chama o `i3lock` quando a tela fica ociosa e antes de suspender |
+| `i3lock` | a tela de bloqueio |
+| `systemd-logind` | suspende ao fechar a tampa |
+
+Linha do config (já vem no config padrão do i3; aqui com fundo escuro, porque
+sem `-c` o `i3lock` mostra uma tela branca):
+
+```
+exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock --nofork -c 1e1e1e
+```
+
+Comportamento resultante:
+
+| Situação | O que acontece |
+|---|---|
+| 10 min sem usar | a tela bloqueia e desliga (padrão do X: `xset q`) |
+| fechar a tampa | suspende, bloqueando antes |
+| fechar a tampa com monitor externo | não suspende (padrão do logind) |
+| Super + Escape | bloqueia na hora (`loginctl lock-session`, que passa pelo `xss-lock`) |
+
+Para desbloquear, digite a senha e aperte Enter: o `i3lock` não mostra campo
+de senha; o círculo pisca em vermelho se a senha estiver errada.
+
+**Menu de sistema** (Super + Shift + E): um `mode` do i3 que substitui o aviso
+padrão de sair. Enquanto ele está ativo, o polybar mostra as opções:
+
+```
+set $sistema (b) bloquear  (s) suspender  (e) sair  (r) reiniciar  (d) desligar
+mode "$sistema" {
+    bindsym b exec --no-startup-id loginctl lock-session, mode "default"
+    bindsym s exec --no-startup-id systemctl suspend, mode "default"
+    bindsym e exec --no-startup-id i3-msg exit, mode "default"
+    bindsym r exec --no-startup-id systemctl reboot, mode "default"
+    bindsym d exec --no-startup-id systemctl poweroff, mode "default"
+    bindsym Escape mode "default"
+    bindsym Return mode "default"
+}
+bindsym $mod+Shift+e mode "$sistema"
+```
+
+Aqui a vírgula é intencional: separa os dois comandos (executar a ação e
+voltar ao modo normal).
+
+Ajustes:
+
+- Tempo até bloquear (em segundos): `xset s 300 300` (vale até o próximo
+  login; para fixar, adicione um `exec --no-startup-id xset s 300 300` ao
+  config).
+- Comportamento da tampa: `HandleLidSwitch=` em `/etc/systemd/logind.conf`
+  (exige sudo e reiniciar o `systemd-logind`).
+- Depois de trocar a linha do `xss-lock`, reinicie-o (ou saia e entre de novo):
+
+  ```bash
+  pkill -x xss-lock
+  i3-msg 'exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock --nofork -c 1e1e1e'
+  ```
 
 ---
 
